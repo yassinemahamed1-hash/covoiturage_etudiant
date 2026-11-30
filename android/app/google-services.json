@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "766086869902",
+    "project_id": "covoiturage-etudiant-5b7d2",
+    "storage_bucket": "covoiturage-etudiant-5b7d2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:766086869902:android:5eb1e571477bb8289daadf",
+        "android_client_info": {
+          "package_name": "com.example.covoiturage_etudiant"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCY4r71Lz1wbSE8vU02oQDIdZ6e6ZR5Atg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
