@@ -12,6 +12,8 @@ class _TrajetScreenState extends State<TrajetScreen> {
   final TextEditingController departController = TextEditingController();
   final TextEditingController destinationController =
   TextEditingController();
+  final TextEditingController dateController =
+  TextEditingController();
 @override
 Widget build(BuildContext context)  {
     return Scaffold(
@@ -43,13 +45,36 @@ Widget build(BuildContext context)  {
 
             SizedBox(height: 20),
 
+            const SizedBox(height: 20),
+
+            TextField(
+              controller: dateController,
+              decoration: const InputDecoration(
+                labelText: "Date",
+                hintText: " 2/12/2026",
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.calendar_today),
+              ),
+            ),
+
             ElevatedButton(
               onPressed: () async {
                 final String depart = departController.text.trim();
                 final String destination = destinationController.text.trim();
+                final String date = dateController.text.trim();
+                if (depart.isEmpty || destination.isEmpty || date.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Remplissez tous les champs"),
+                    ),
+                  );
+                  return;
+                }
                 await FirebaseFirestore.instance.collection("trajets").add({
                   "depart": depart,
                   "destination": destination,
+                  "date": date,
+                  "createdAt": FieldValue.serverTimestamp(),
                 });
 
                 ScaffoldMessenger.of(context).showSnackBar(
