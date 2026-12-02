@@ -87,6 +87,66 @@ Widget build(BuildContext context)  {
               },
               child: const Text("Publier"),
             ),
+            const SizedBox(height: 20),
+
+            const Text(
+              "Liste des trajets",
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            Expanded(
+              child: StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance
+                    .collection("trajets")
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return const Center(
+                      child: Text("Erreur de chargement"),
+                    );
+                  }
+
+                  final trajets = snapshot.data!.docs;
+
+                  if (trajets.isEmpty) {
+                    return const Center(
+                      child: Text("Aucun trajet disponible"),
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: trajets.length,
+                    itemBuilder: (context, index) {
+                      final trajet =
+                      trajets[index].data() as Map<String, dynamic>;
+
+                      return Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.directions_car),
+                          title: Text(
+                            "${trajet["depart"]} → ${trajet["destination"]}",
+                          ),
+                          subtitle: Text(
+                            "Date : ${trajet["date"]}",
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),
