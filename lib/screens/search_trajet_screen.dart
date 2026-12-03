@@ -14,6 +14,9 @@ class _SearchTrajetScreenState extends State<SearchTrajetScreen> {
   TextEditingController();
   final TextEditingController destinationController =
   TextEditingController();
+  bool rechercheLancee = false;
+  String departRecherche = "";
+  String destinationRecherche = "";
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -64,6 +67,9 @@ class _SearchTrajetScreenState extends State<SearchTrajetScreen> {
                     );
                     return;
                   }
+                  setState(() {
+                    rechercheLancee = true;
+                  });
                 },
                 icon: const Icon(Icons.search),
                 label: const Text("Rechercher"),
