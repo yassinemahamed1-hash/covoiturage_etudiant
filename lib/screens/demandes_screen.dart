@@ -5,6 +5,7 @@ class DemandesScreen extends StatelessWidget {
   final String trajetId;
 
   const DemandesScreen({super.key, required this.trajetId});
+
   Future<void> _accepter(BuildContext context, String demandeId) async {
     final db = FirebaseFirestore.instance;
     final trajetRef = db.collection("trajets").doc(trajetId);
@@ -47,6 +48,27 @@ class DemandesScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _refuser(BuildContext context, String demandeId) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection("trajets")
+          .doc(trajetId)
+          .collection("demandes")
+          .doc(demandeId)
+          .update({"statut": "refusée"});
+
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Demande refusée")),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Erreur : $e")),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -76,7 +98,6 @@ class DemandesScreen extends StatelessWidget {
             itemCount: demandes.length,
             itemBuilder: (context, index) {
               final demande = demandes[index].data() as Map<String, dynamic>;
-
               final String demandeId = demandes[index].id;
               final String statut = demande["statut"] ?? "";
 
@@ -86,9 +107,19 @@ class DemandesScreen extends StatelessWidget {
                   title: Text("${demande["places"]} place(s) demandée(s)"),
                   subtitle: Text("Statut : $statut"),
                   trailing: statut == "en attente"
-                      ? ElevatedButton(
-                    onPressed: () => _accepter(context, demandeId),
-                    child: const Text("Accepter"),
+                      ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.check_circle,
+                            color: Colors.green),
+                        onPressed: () => _accepter(context, demandeId),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.cancel, color: Colors.red),
+                        onPressed: () => _refuser(context, demandeId),
+                      ),
+                    ],
                   )
                       : null,
                 ),

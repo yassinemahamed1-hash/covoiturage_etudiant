@@ -53,6 +53,8 @@ class _TrajetDetailScreenState extends State<TrajetDetailScreen> {
         "places": placesDemandees,
         "statut": "en attente",
         "creeLe": FieldValue.serverTimestamp(),
+        "passager": user.uid,
+        "trajetId": widget.trajetId,
       });
 
       if (!mounted) return;
