@@ -14,6 +14,8 @@ class _TrajetScreenState extends State<TrajetScreen> {
   TextEditingController();
   final TextEditingController dateController =
   TextEditingController();
+  final TextEditingController heureController =
+  TextEditingController();
 @override
 Widget build(BuildContext context)  {
     return Scaffold(
@@ -56,13 +58,25 @@ Widget build(BuildContext context)  {
                 prefixIcon: Icon(Icons.calendar_today),
               ),
             ),
+            const SizedBox(height: 20),
+
+            TextField(
+              controller: heureController,
+              decoration: const InputDecoration(
+                labelText: "Heure",
+                hintText: "01:08",
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.access_time),
+              ),
+            ),
 
             ElevatedButton(
               onPressed: () async {
                 final String depart = departController.text.trim();
                 final String destination = destinationController.text.trim();
                 final String date = dateController.text.trim();
-                if (depart.isEmpty || destination.isEmpty || date.isEmpty) {
+                final String heure = heureController.text.trim();
+                if (depart.isEmpty || destination.isEmpty || date.isEmpty || heure.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text("Remplissez tous les champs"),
@@ -75,7 +89,12 @@ Widget build(BuildContext context)  {
                   "destination": destination,
                   "date": date,
                   "createdAt": FieldValue.serverTimestamp(),
+                  "heure": heure,
                 });
+                departController.clear();
+                destinationController.clear();
+                dateController.clear();
+                heureController.clear();
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -138,7 +157,7 @@ Widget build(BuildContext context)  {
                             "${trajet["depart"]} → ${trajet["destination"]}",
                           ),
                           subtitle: Text(
-                            "Date : ${trajet["date"]}",
+                            "Date : ${trajet["date"]} | Heure : ${trajet["heure"] ?? "Non définie"}",
                           ),
                         ),
                       );
