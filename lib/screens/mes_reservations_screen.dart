@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'suivi_screen.dart';
 
 class MesReservationsScreen extends StatelessWidget {
   const MesReservationsScreen({super.key});
@@ -66,6 +67,25 @@ class MesReservationsScreen extends StatelessWidget {
 
                   return Card(
                     child: ListTile(
+                      onTap: () {
+                        if (demande["statut"] == "acceptée") {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  SuiviScreen(trajetId: trajetId),
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                "Le suivi est disponible après acceptation",
+                              ),
+                            ),
+                          );
+                        }
+                      },
                       leading: const Icon(Icons.event_seat),
                       title: Text(titre),
                       subtitle: Text(
