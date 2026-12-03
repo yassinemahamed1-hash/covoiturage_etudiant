@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SearchTrajetScreen extends StatefulWidget {
   const SearchTrajetScreen({super.key});
@@ -17,6 +18,50 @@ class _SearchTrajetScreenState extends State<SearchTrajetScreen> {
   bool rechercheLancee = false;
   String departRecherche = "";
   String destinationRecherche = "";
+  Widget _buildResultats() {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection("trajets").snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (snapshot.hasError) {
+          return const Center(child: Text("Erreur de chargement"));
+        }
+
+        final trajets = snapshot.data!.docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          final depart = (data["depart"] ?? "").toString().toLowerCase();
+          final destination =
+          (data["destination"] ?? "").toString().toLowerCase();
+          return depart == departRecherche.toLowerCase() &&
+              destination == destinationRecherche.toLowerCase();
+        }).toList();
+
+        if (trajets.isEmpty) {
+          return const Center(child: Text("Aucun trajet trouvé"));
+        }
+
+        return ListView.builder(
+          itemCount: trajets.length,
+          itemBuilder: (context, index) {
+            final trajet = trajets[index].data() as Map<String, dynamic>;
+
+            return Card(
+              child: ListTile(
+                leading: const Icon(Icons.directions_car),
+                title: Text("${trajet["depart"]} → ${trajet["destination"]}"),
+                subtitle: Text(
+                  "Date : ${trajet["date"]} | Heure : ${trajet["heure"] ?? "Non définie"}",
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,12 +114,16 @@ class _SearchTrajetScreenState extends State<SearchTrajetScreen> {
                   }
                   setState(() {
                     rechercheLancee = true;
+                    departRecherche = depart;
+                    destinationRecherche = destination;
                   });
                 },
                 icon: const Icon(Icons.search),
                 label: const Text("Rechercher"),
               ),
             ),
+            const SizedBox(height: 20),
+            if (rechercheLancee) Expanded(child: _buildResultats()),
           ],
         ),
       ),
