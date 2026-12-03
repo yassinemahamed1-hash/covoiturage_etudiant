@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:latlong2/latlong.dart';
+import 'map_screen.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class TrajetScreen extends StatefulWidget {
   const TrajetScreen({super.key});
@@ -16,13 +19,16 @@ class _TrajetScreenState extends State<TrajetScreen> {
   TextEditingController();
   final TextEditingController heureController =
   TextEditingController();
+  LatLng? rendezVousPoint;
+  final TextEditingController placesController = TextEditingController();
+  final TextEditingController prixController = TextEditingController();
 @override
 Widget build(BuildContext context)  {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Publier un trajet"),
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
@@ -70,16 +76,84 @@ Widget build(BuildContext context)  {
               ),
             ),
 
+            const SizedBox(height: 20),
+            TextField(
+              controller: placesController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: "Places (1 à 4)",
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.event_seat),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            TextField(
+              controller: prixController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: "Prix par place (DT)",
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.attach_money),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton.icon(
+              onPressed: () async {
+                final LatLng? point = await Navigator.push<LatLng>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MapScreen(),
+                  ),
+                );
+
+                if (point != null) {
+                  setState(() {
+                    rendezVousPoint = point;
+                  });
+                }
+              },
+              icon: const Icon(Icons.map),
+              label: Text(
+                rendezVousPoint == null
+                    ? "Choisir le point de rendez-vous"
+                    : "Point de rendez-vous choisi ✓",
+              ),
+            ),
+
             ElevatedButton(
               onPressed: () async {
                 final String depart = departController.text.trim();
                 final String destination = destinationController.text.trim();
                 final String date = dateController.text.trim();
                 final String heure = heureController.text.trim();
-                if (depart.isEmpty || destination.isEmpty || date.isEmpty || heure.isEmpty) {
+                final int? places = int.tryParse(placesController.text.trim());
+                final double? prix = double.tryParse(prixController.text.trim());
+                if (depart.isEmpty || destination.isEmpty || date.isEmpty || heure.isEmpty || rendezVousPoint == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text("Remplissez tous les champs"),
+                    ),
+                  );
+                  return;
+                }
+
+                if (places == null || places < 1 || places > 4) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Les places doivent être entre 1 et 4"),
+                    ),
+                  );
+                  return;
+                }
+
+                if (prix == null || prix <= 0) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Le prix doit être positif"),
                     ),
                   );
                   return;
@@ -88,13 +162,25 @@ Widget build(BuildContext context)  {
                   "depart": depart,
                   "destination": destination,
                   "date": date,
-                  "createdAt": FieldValue.serverTimestamp(),
                   "heure": heure,
+                  "placesTotal": places,
+                  "placesRestantes": places,
+                  "prix": prix,
+                  "rendezVousLatitude": rendezVousPoint!.latitude,
+                  "rendezVousLongitude": rendezVousPoint!.longitude,
+                  "createdAt": FieldValue.serverTimestamp(),
+
+
                 });
                 departController.clear();
                 destinationController.clear();
                 dateController.clear();
                 heureController.clear();
+                placesController.clear();
+                prixController.clear();
+                setState(() {
+                  rendezVousPoint = null;
+                });
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -118,7 +204,8 @@ Widget build(BuildContext context)  {
 
             const SizedBox(height: 10),
 
-            Expanded(
+            SizedBox(
+              height: 300,
               child: StreamBuilder<QuerySnapshot>(
                 stream: FirebaseFirestore.instance
                     .collection("trajets")

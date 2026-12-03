@@ -53,8 +53,10 @@ class _SearchTrajetScreenState extends State<SearchTrajetScreen> {
                 leading: const Icon(Icons.directions_car),
                 title: Text("${trajet["depart"]} → ${trajet["destination"]}"),
                 subtitle: Text(
-                  "Date : ${trajet["date"]} | Heure : ${trajet["heure"] ?? "Non définie"}",
+                  "Date : ${trajet["date"]} | Heure : ${trajet["heure"] ?? "Non définie"}\n"
+                      "Places restantes : ${trajet["placesRestantes"] ?? "-"} | Prix : ${trajet["prix"] ?? "-"} DT",
                 ),
+                isThreeLine: true,
               ),
             );
           },
