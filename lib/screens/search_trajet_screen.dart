@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'trajet_detail_screen.dart';
 
 class SearchTrajetScreen extends StatefulWidget {
   const SearchTrajetScreen({super.key});
@@ -47,9 +48,21 @@ class _SearchTrajetScreenState extends State<SearchTrajetScreen> {
           itemCount: trajets.length,
           itemBuilder: (context, index) {
             final trajet = trajets[index].data() as Map<String, dynamic>;
+            final String trajetId = trajets[index].id;
 
             return Card(
               child: ListTile(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => TrajetDetailScreen(
+                        trajetId: trajetId,
+                        trajet: trajet,
+                      ),
+                    ),
+                  );
+                },
                 leading: const Icon(Icons.directions_car),
                 title: Text("${trajet["depart"]} → ${trajet["destination"]}"),
                 subtitle: Text(

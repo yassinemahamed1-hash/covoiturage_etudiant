@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:latlong2/latlong.dart';
 import 'map_screen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
+import 'package:firebase_auth/firebase_auth.dart';
 class TrajetScreen extends StatefulWidget {
   const TrajetScreen({super.key});
 
@@ -166,6 +166,7 @@ Widget build(BuildContext context)  {
                   "placesTotal": places,
                   "placesRestantes": places,
                   "prix": prix,
+                  "conducteur": FirebaseAuth.instance.currentUser?.uid,
                   "rendezVousLatitude": rendezVousPoint!.latitude,
                   "rendezVousLongitude": rendezVousPoint!.longitude,
                   "createdAt": FieldValue.serverTimestamp(),

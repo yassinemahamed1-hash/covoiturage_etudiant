@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'trajet_screen.dart';
 import 'search_trajet_screen.dart';
+import 'mes_trajets_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -40,6 +41,19 @@ class HomeScreen extends StatelessWidget {
                 );
               },
               child: const Text("Rechercher un trajet"),
+            ),
+            const SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MesTrajetsScreen(),
+                  ),
+                );
+              },
+              child: const Text("Mes trajets"),
             ),
           ],
         ),
